@@ -11,6 +11,7 @@ import Dashboard from "../pages/Dashboard";
 import ProtectedRoute from "../components/ProtectedRoute";
 import Admin from "../pages/Admin";
 import User from "../pages/User";
+import ProductCrud from "../pages/ProductCrud";
 
 function AppRoutes() {
   return (
@@ -20,6 +21,7 @@ function AppRoutes() {
         <Route path="/" element={<Login />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/products" element={<ProductCrud />} />
         <Route path="/produk/:id" element={<Product />} />
 
         <Route path="/home" element={<Navigate to="/" />} />
