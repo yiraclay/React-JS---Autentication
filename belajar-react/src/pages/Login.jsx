@@ -37,14 +37,14 @@ function Login() {
 
       setLoading(true);
 
-      setTimeout(() => {
+      try {
+
+        await new Promise((resolve) => setTimeout(resolve, 2000));
 
         if (email === "admin@gmail.com" && password === "admin123") {
 
           localStorage.setItem("token", "abc123");
           localStorage.setItem("role", "admin");
-
-          setLoading(false);
 
           navigate("/admin");
           return;
@@ -55,17 +55,21 @@ function Login() {
           localStorage.setItem("token", "abc123");
           localStorage.setItem("role", "user");
 
-          setLoading(false);
-
           navigate("/user");
           return;
         }
 
-        alert("Email atau Password salah");
+        throw new Error("Email atau Password salah");
+
+      } catch (error) {
+
+        alert(error.message);
+
+      } finally {
 
         setLoading(false);
 
-      }, 2000);
+      }
     };
 
   return (

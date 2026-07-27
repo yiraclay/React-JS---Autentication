@@ -8,10 +8,24 @@ function ProductCrud() {
   const [editId, setEditId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [keyword, setKeyword] = useState("");
+  const [search, setSearch] = useState("");
+  const [filterPrice, setFilterPrice] = useState("all");
+  const [sortBy, setSortBy] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 2;
 
   useEffect(() => {
     loadProducts();
-  }, []);
+      }, []);
+
+      useEffect(() => {
+        const timer = setTimeout(() => {
+          setSearch(keyword);
+        }, 500);
+
+        return () => clearTimeout(timer);
+      }, [keyword]);
 
   const loadProducts = async () => {
     try {
@@ -25,7 +39,7 @@ function ProductCrud() {
     } finally {
         setLoading(false);
     }
-    };
+  };
 
     const handleSubmit = async (e) => {
     e.preventDefault();
@@ -72,6 +86,40 @@ function ProductCrud() {
     loadProducts();
     };
 
+    const handleReset = () => {
+      setKeyword("");
+      setSearch("");
+      setFilterPrice("all");
+      setSortBy("");
+      setCurrentPage(1);
+    };
+
+    const filteredProducts = products
+      .filter((product) =>
+        product.name.toLowerCase().includes(search.toLowerCase())
+      )
+      .filter((product) => {
+        if (filterPrice === "murah") return product.price < 500000;
+        if (filterPrice === "mahal") return product.price >= 500000;
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === "az") return a.name.localeCompare(b.name);
+        if (sortBy === "za") return b.name.localeCompare(a.name);
+        if (sortBy === "murah") return a.price - b.price;
+        if (sortBy === "mahal") return b.price - a.price;
+        return 0;
+      });
+
+      const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+
+      const startIndex = (currentPage - 1) * itemsPerPage;
+
+      const currentProducts = filteredProducts.slice(
+        startIndex,
+        startIndex + itemsPerPage
+      );
+
   return (
     <div style={{ padding: "20px" }}>
       <h1>Daftar Produk</h1>
@@ -100,6 +148,47 @@ function ProductCrud() {
         </button>
       </form>
 
+      <div>
+
+        <input
+          type="text"
+          placeholder="Cari produk..."
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+        />
+        
+      </div>
+
+      <div style={{ marginTop: "10px" }}>
+        <select
+          value={filterPrice}
+          onChange={(e) => setFilterPrice(e.target.value)}
+        >
+          <option value="all">Semua Produk</option>
+          <option value="murah">Harga kurang dari Rp500.000 </option>
+          <option value="mahal">Harga ≥ Rp500.000 </option>
+        </select>
+      </div>
+
+      <div style={{ marginTop: "10px" }}>
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+        >
+          <option value="">Urutkan Data</option>
+          <option value="az">Nama A-Z</option>
+          <option value="za">Nama Z-A</option>
+          <option value="murah">Harga Termurah</option>
+          <option value="mahal">Harga Termahal</option>
+        </select>
+      </div>
+
+      <div style={{ marginTop: "10px" }}>
+        <button onClick={handleReset}>
+          Reset
+        </button>
+      </div>
+
       <hr />
 
       {loading && <p>Loading data...</p>}
@@ -109,7 +198,8 @@ function ProductCrud() {
         ) : (
 
       <ul>
-        {products.map((product) => (
+        {currentProducts.map((product) => (
+
           <li key={product.id}>
             {product.name} - Rp {product.price.toLocaleString("id-ID")}
 
@@ -129,6 +219,27 @@ function ProductCrud() {
         ))}
       </ul>
     )}
+
+    <div style={{ marginTop: "20px" }}>
+      <button
+        onClick={() => setCurrentPage(currentPage - 1)}
+        disabled={currentPage === 1}
+      >
+        Previous
+      </button>
+
+      <span style={{ margin: "0 10px" }}>
+        Halaman {currentPage} dari {totalPages}
+      </span>
+
+      <button
+        onClick={() => setCurrentPage(currentPage + 1)}
+        disabled={currentPage === totalPages}
+      >
+        Next
+      </button>
+    </div>
+
     </div>
   );
 }
